@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fächerwahl-Checker · MSS Rheinland-Pfalz</title>
+<style>
+  :root{
+    --blue:#1d4e89; --blue-light:#eaf1fb; --green:#1e8a4c; --red:#c0392b;
+    --amber:#b7791f; --gray:#5a6472; --bg:#f6f8fb; --card:#ffffff; --border:#dde3ec;
+  }
+  *{box-sizing:border-box;}
+  body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:#202733;}
+  header{background:var(--blue);color:#fff;padding:22px 20px;text-align:center;}
+  header h1{margin:0 0 4px;font-size:1.5rem;}
+  header p{margin:0;opacity:.9;font-size:.92rem;}
+  .wrap{max-width:980px;margin:0 auto;padding:20px;}
+  .disclaimer{background:#fff7e6;border:1px solid #f0c36d;border-radius:8px;padding:12px 14px;font-size:.85rem;margin-bottom:20px;color:#6b4d05;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .card h2{font-size:1.1rem;margin-top:0;display:flex;align-items:center;gap:8px;}
+  .card h2 .step{background:var(--blue);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
+  .subjects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;}
+  .subj{border:1px solid var(--border);border-radius:10px;padding:10px 12px;position:relative;}
+  .subj.lk-selected{border-color:var(--blue);background:var(--blue-light);}
+  .subj.disabled{opacity:.5;}
+  .subj-top{display:flex;justify-content:space-between;align-items:center;gap:6px;}
+  .subj-name{font-weight:600;font-size:.92rem;}
+  .tag{font-size:.68rem;color:var(--gray);background:#eef1f5;border-radius:6px;padding:1px 6px;margin-left:4px;}
+  .subj-controls{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap;}
+  button.toggle{cursor:pointer;border:1px solid var(--border);background:#fff;border-radius:6px;padding:4px 9px;font-size:.78rem;}
+  button.toggle.active-lk{background:var(--blue);color:#fff;border-color:var(--blue);}
+  button.toggle.active-gk{background:var(--green);color:#fff;border-color:var(--green);}
+  button.toggle:disabled{cursor:not-allowed;opacity:.4;}
+  select.points{width:100%;margin-top:6px;font-size:.8rem;padding:3px;border-radius:6px;border:1px solid var(--border);}
+  .condition{font-size:.72rem;color:var(--amber);margin-top:6px;display:none;}
+  .condition.show{display:block;}
+  .condition label{display:flex;gap:5px;align-items:flex-start;}
+  .summary-line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border);font-size:.9rem;}
+  .summary-line:last-child{border-bottom:none;}
+  .ok{color:var(--green);font-weight:600;}
+  .fail{color:var(--red);font-weight:600;}
+  .warn{color:var(--amber);font-weight:600;}
+  ul.issues{margin:6px 0 0;padding-left:18px;font-size:.85rem;}
+  ul.issues li.err{color:var(--red);}
+  ul.issues li.hint{color:var(--amber);}
+  .reco-card{border-left:4px solid var(--border);padding:8px 12px;margin-bottom:8px;border-radius:6px;background:#fafbfc;font-size:.88rem;}
+  .reco-card.good{border-color:var(--green);}
+  .reco-card.mid{border-color:var(--amber);}
+  .reco-card.bad{border-color:var(--red);}
+  .pill{display:inline-block;padding:1px 8px;border-radius:12px;font-size:.72rem;font-weight:600;color:#fff;}
+  .pill.good{background:var(--green);}
+  .pill.mid{background:var(--amber);}
+  .pill.bad{background:var(--red);}
+  .legend{font-size:.78rem;color:var(--gray);margin-top:4px;}
+  footer{text-align:center;font-size:.75rem;color:var(--gray);padding:20px;}
+  .actions{display:flex;gap:10px;margin-top:10px;}
+  .actions button{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:.85rem;}
+  .actions button.secondary{background:#fff;color:var(--blue);border:1px solid var(--blue);}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 Fächerwahl-Checker</h1>
+  <p>Mainzer Studienstufe (MSS) · Gymnasiale Oberstufe Rheinland-Pfalz</p>
+</header>
+<div class="wrap">
+
+  <div class="disclaimer">
+    ⚠️ <strong>Hinweis:</strong> Dieses Tool bildet die allgemeinen Regeln der Oberstufenverordnung (GymOStV) und
+    Abiturprüfungsordnung (AbiPrO) nach bestem Wissen nach, ersetzt aber <strong>keine verbindliche Beratung</strong>
+    durch die MSS-Koordination deiner Schule. Einzelne Schulen können zusätzliche organisatorische Einschränkungen haben.
+  </div>
+
+  <div class="card">
+    <h2><span class="step">1</span> Fächer wählen &amp; Noten einschätzen</h2>
+    <p style="font-size:.85rem;color:var(--gray)">
+      Wähle genau <strong>3 Leistungsfächer (LK)</strong> und mindestens <strong>7 Grundfächer (GK)</strong>.
+      Trage optional deine aktuelle Punktzahl (0–15, wie im MSS-Notensystem) ein, um eine Eignungs-Einschätzung zu erhalten.
+    </p>
+    <div class="legend">🔵 = als Leistungsfach gewählt &nbsp; 🟢 = als Grundfach gewählt &nbsp; grau = nicht gewählt</div>
+    <div id="subjectsGrid" class="subjects-grid" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span> Regel-Check</h2>
+    <div id="summary"></div>
+    <div id="issues"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span> Empfehlungen zu deinen Leistungsfächern</h2>
+    <div id="recommendations" style="font-size:.85rem;color:var(--gray)">Wähle oben 3 Leistungsfächer, um Empfehlungen zu sehen.</div>
+  </div>
+
+  <div class="actions">
+    <button onclick="resetAll()" class="secondary">Zurücksetzen</button>
+  </div>
+
+</div>
+<footer>Kein offizielles Angebot des Bildungsministeriums RLP · Datenbasis: GymOStV &amp; AbiPrO (Stand bester verfügbarer Information) · Alle Eingaben bleiben lokal in deinem Browser (localStorage), es gibt keinen Server.</footer>
+
+<script>
+// ---------- DATA MODEL ----------
+// aufgabenfeld: I = sprachlich-literarisch-künstlerisch, II = gesellschaftswissenschaftlich, III = mathematisch-naturwissenschaftlich-technisch, null = kein Aufgabenfeld (Sport)
+const SUBJECTS = [
+  {id:'deutsch', name:'Deutsch', field:'I', lk:true, pflicht:'deutsch'},
+  {id:'englisch', name:'Englisch', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache', condLabel:'durchgehend seit Sek. I belegt'},
+  {id:'franzoesisch', name:'Französisch', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache', condLabel:'durchgehend seit Sek. I belegt'},
+  {id:'latein', name:'Latein', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache', condLabel:'durchgehend seit Sek. I belegt'},
+  {id:'spanisch', name:'Spanisch', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache', condLabel:'durchgehend seit Sek. I belegt'},
+  {id:'russisch', name:'Russisch', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache', condLabel:'durchgehend seit Sek. I belegt'},
+  {id:'kunst', name:'Bildende Kunst', field:'I', group:'kuenstlerisch', lk:true},
+  {id:'musik', name:'Musik', field:'I', group:'kuenstlerisch', lk:true},
+  {id:'ds', name:'Darstellendes Spiel', field:'I', group:'kuenstlerisch', lk:false},
+  {id:'geschichte', name:'Geschichte', field:'II', group:'gesellschaft', lk:true},
+  {id:'sozialkunde', name:'Sozialkunde/Erdkunde', field:'II', group:'gesellschaft', lk:true},
+  {id:'religion', name:'Religion / Ethik', field:'II', group:'religion', lk:true},
+  {id:'philosophie', name:'Philosophie', field:'II', group:'religion', lk:true, condFlag:'philo_wahlfach', condLabel:'vorher als Wahlfach Philosophie belegt'},
+  {id:'mathe', name:'Mathematik', field:'III', lk:true, pflicht:'mathe'},
+  {id:'physik', name:'Physik', field:'III', group:'natur', lk:true},
+  {id:'chemie', name:'Chemie', field:'III', group:'natur', lk:true},
+  {id:'biologie', name:'Biologie', field:'III', group:'natur', lk:true},
+  {id:'informatik', name:'Informatik', field:'III', group:'informatik', lk:true, condFlag:'informatik_durchgehend', condLabel:'durchgehend ab Kl. 7 (oder Wahlpflicht in 2 Jahren davor) belegt'},
+  {id:'sport', name:'Sport', field:null, lk:true, pflicht:'sport'},
+];
+
+const STORAGE_KEY = 'faecherwahl_checker_v1';
+
+let state = {
+  lk: [],          // 3 subject ids chosen as Leistungsfach
+  gk: [],          // subject ids chosen as Grundfach
+  points: {},      // subjectId -> 0..15
+  flags: {}        // condFlag -> bool
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) state = Object.assign(state, JSON.parse(raw));
+  }catch(e){}
+}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function resetAll(){
+  state = {lk:[], gk:[], points:{}, flags:{}};
+  saveState();
+  render();
+}
+
+function subjectById(id){ return SUBJECTS.find(s=>s.id===id); }
+
+function isLkEligible(s){
+  if(!s.lk) return false;
+  if(s.condFlag && !state.flags[s.condFlag]) return false;
+  return true;
+}
+
+function toggleLK(id){
+  const s = subjectById(id);
+  if(!isLkEligible(s)) return;
+  if(state.lk.includes(id)){
+    state.lk = state.lk.filter(x=>x!==id);
+  } else {
+    if(state.lk.length>=3){ alert('Du kannst maximal 3 Leistungsfächer wählen. Entferne zuerst eines.'); return; }
+    state.lk = state.lk.filter(x=>x!==id);
+    state.lk.push(id);
+    state.gk = state.gk.filter(x=>x!==id); // can't be both
+  }
+  saveState();
+  render();
+}
+function toggleGK(id){
+  if(state.lk.includes(id)) return; // already LK
+  if(state.gk.includes(id)){
+    state.gk = state.gk.filter(x=>x!==id);
+  } else {
+    state.gk.push(id);
+  }
+  saveState();
+  render();
+}
+function setPoints(id, val){
+  state.points[id] = val === '' ? undefined : parseInt(val,10);
+  saveState();
+  render();
+}
+function setFlag(flag, checked){
+  state.flags[flag] = checked;
+  // if an LK was selected relying on this flag and it's turned off, remove it
+  if(!checked){
+    SUBJECTS.filter(s=>s.condFlag===flag).forEach(s=>{
+      state.lk = state.lk.filter(x=>x!==s.id);
+    });
+  }
+  saveState();
+  render();
+}
+
+// ---------- RENDER SUBJECT GRID ----------
+function renderGrid(){
+  const grid = document.getElementById('subjectsGrid');
+  grid.innerHTML = '';
+  SUBJECTS.forEach(s=>{
+    const div = document.createElement('div');
+    const isLK = state.lk.includes(s.id);
+    const isGK = state.gk.includes(s.id);
+    div.className = 'subj' + (isLK ? ' lk-selected':'');
+    const fieldTag = s.field ? `Feld ${s.field}` : 'Sport';
+
+    let condHtml = '';
+    if(s.condFlag){
+      const checked = state.flags[s.condFlag] ? 'checked' : '';
+      condHtml = `<div class="condition show">
+        <label><input type="checkbox" ${checked} onchange="setFlag('${s.condFlag}', this.checked)"> LK nur wählbar wenn: ${s.condLabel}</label>
+      </div>`;
+    }
+
+    const lkEligible = isLkEligible(s);
+    const lkDisabled = (!lkEligible || (state.lk.length>=3 && !isLK)) ? 'disabled' : '';
+    const gkDisabled = isLK ? 'disabled' : '';
+
+    div.innerHTML = `
+      <div class="subj-top">
+        <span class="subj-name">${s.name}</span>
+        <span class="tag">${fieldTag}</span>
+      </div>
+      <div class="subj-controls">
+        <button class="toggle ${isLK?'active-lk':''}" ${lkDisabled} onclick="toggleLK('${s.id}')">LK</button>
+        <button class="toggle ${isGK?'active-gk':''}" ${gkDisabled} onclick="toggleGK('${s.id}')">GK</button>
+      </div>
+      ${condHtml}
+      <select class="points" onchange="setPoints('${s.id}', this.value)">
+        <option value="">Punkte (0–15)…</option>
+        ${Array.from({length:16},(_,i)=>15-i).map(p=>`<option value="${p}" ${state.points[s.id]===p?'selected':''}>${p} Punkte</option>`).join('')}
+      </select>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+// ---------- VALIDATION ----------
+function validate(){
+  const issues = [];
+  const belegt = [...state.lk, ...state.gk];
+  const has = id => belegt.includes(id);
+
+  // 1. Exactly 3 LK
+  if(state.lk.length < 3) issues.push({type:'err', text:`Es müssen genau 3 Leistungsfächer gewählt werden (aktuell: ${state.lk.length}).`});
+
+  // 2. Minimum 7 GK
+  if(state.gk.length < 7) issues.push({type:'err', text:`Es müssen mindestens 7 Grundfächer gewählt werden (aktuell: ${state.gk.length}).`});
+
+  // 3. Pflichtfächer durchgehend
+  if(!has('deutsch')) issues.push({type:'err', text:'Deutsch ist Pflicht (als LK oder GK).'});
+  if(!has('mathe')) issues.push({type:'err', text:'Mathematik ist Pflicht (als LK oder GK).'});
+  if(!has('sport')) issues.push({type:'err', text:'Sport ist Pflicht (als LK oder GK).'});
+
+  const fremdsprachen = SUBJECTS.filter(s=>s.group==='fremdsprache').map(s=>s.id);
+  const belegteFremdsprachen = fremdsprachen.filter(has);
+  if(belegteFremdsprachen.length < 1) issues.push({type:'err', text:'Mindestens eine Fremdsprache ist Pflicht.'});
+
+  const naturwissenschaften = SUBJECTS.filter(s=>s.group==='natur').map(s=>s.id);
+  const belegteNatur = naturwissenschaften.filter(has);
+  if(belegteNatur.length < 1) issues.push({type:'err', text:'Mindestens eine Naturwissenschaft (Physik/Chemie/Biologie) ist Pflicht.'});
+
+  const gesellschaft = SUBJECTS.filter(s=>s.group==='gesellschaft').map(s=>s.id);
+  const belegteGesellschaft = gesellschaft.filter(has);
+  if(belegteGesellschaft.length < 2) issues.push({type:'err', text:'Es müssen beide Fächer Geschichte und Sozialkunde/Erdkunde belegt werden.'});
+
+  if(!has('religion') && !has('philosophie')) issues.push({type:'err', text:'Religion/Ethik ist Pflicht (Ausnahme: Philosophie-LK kann es in bestimmten Fällen ersetzen, Religion/Ethik muss dann als GK weiterlaufen).'});
+  if(state.lk.includes('philosophie') && !has('religion')) issues.push({type:'err', text:'Wenn Philosophie LK ist, muss Religion/Ethik zusätzlich als Grundfach belegt werden.'});
+
+  const kuenstlerisch = SUBJECTS.filter(s=>s.group==='kuenstlerisch').map(s=>s.id);
+  if(!kuenstlerisch.some(has)) issues.push({type:'err', text:'Mindestens ein künstlerisches Fach (Kunst/Musik/Darstellendes Spiel) ist Pflicht (Zeitpunkt je nach G8/G9 unterschiedlich).'});
+
+  // Zusatzbedingung: weitere Fremdsprache ODER weitere Naturwissenschaft ODER Informatik
+  const extraOk = belegteFremdsprachen.length >= 2 || belegteNatur.length >= 2 || has('informatik');
+  if(!extraOk) issues.push({type:'err', text:'Zusätzlich zur Pflicht muss eine weitere Fremdsprache, eine weitere Naturwissenschaft oder Informatik belegt werden.'});
+
+  // Soft hint: Aufgabenfeld-Abdeckung durch LKs
+  const lkFields = new Set(state.lk.map(id=>subjectById(id).field).filter(Boolean));
+  if(state.lk.length===3 && lkFields.size < 3){
+    issues.push({type:'hint', text:'Deine 3 Leistungsfächer decken nicht alle drei Aufgabenfelder (I: sprachlich-künstlerisch, II: gesellschaftswiss., III: mathematisch-naturwiss.) ab. Das ist an manchen Schulen zulässig, kläre dies aber mit deiner MSS-Koordination.'});
+  }
+
+  // LK eligibility re-check (in case flags changed after selection)
+  state.lk.forEach(id=>{
+    const s = subjectById(id);
+    if(s.condFlag && !state.flags[s.condFlag]){
+      issues.push({type:'err', text:`${s.name} kann laut deinen Angaben nicht als Leistungsfach gewählt werden: ${s.condLabel} ist nicht erfüllt.`});
+    }
+  });
+
+  return issues;
+}
+
+function renderSummary(issues){
+  const errCount = issues.filter(i=>i.type==='err').length;
+  const summary = document.getElementById('summary');
+  const belegtCount = state.lk.length + state.gk.length;
+  summary.innerHTML = `
+    <div class="summary-line"><span>Leistungsfächer gewählt</span><span>${state.lk.length} / 3</span></div>
+    <div class="summary-line"><span>Grundfächer gewählt</span><span>${state.gk.length} (mind. 7)</span></div>
+    <div class="summary-line"><span>Fächer insgesamt</span><span>${belegtCount}</span></div>
+    <div class="summary-line"><span>Status</span><span class="${errCount===0?'ok':'fail'}">${errCount===0 ? '✅ Kombination erfüllt die Pflichtbindungen' : `❌ ${errCount} offene Punkt(e)`}</span></div>
+  `;
+  const issuesDiv = document.getElementById('issues');
+  if(issues.length===0){
+    issuesDiv.innerHTML = '';
+  } else {
+    issuesDiv.innerHTML = '<ul class="issues">' + issues.map(i=>`<li class="${i.type}">${i.type==='err'?'❌':'💡'} ${i.text}</li>`).join('') + '</ul>';
+  }
+}
+
+function recoForPoints(p){
+  if(p === undefined || p === null) return {label:'Keine Noten eingetragen', cls:'mid', advice:'Trage eine Punktzahl ein, um eine Einschätzung zu erhalten.'};
+  if(p >= 10) return {label:'Gut geeignet', cls:'good', advice:'Stabile Leistung – ein LK in diesem Fach ist gut tragbar.'};
+  if(p >= 5) return {label:'Mit Vorsicht geeignet', cls:'mid', advice:'Durchschnittlich. Bedenke: LK-Kurse zählen in Block I doppelt – eine schwächere Note wirkt sich stärker aus als im GK.'};
+  return {label:'Eher nicht empfohlen', cls:'bad', advice:'Unter 5 Punkten gilt ein Kurs als "Unterkurs". In Block I dürfen höchstens 7 Kurse unter 5 Punkte haben und keiner darf 0 Punkte haben – als LK (doppelt gewertet) ist das Risiko besonders hoch.'};
+}
+
+function renderRecommendations(){
+  const div = document.getElementById('recommendations');
+  if(state.lk.length===0){
+    div.innerHTML = 'Wähle oben 3 Leistungsfächer, um Empfehlungen zu sehen.';
+    return;
+  }
+  div.innerHTML = state.lk.map(id=>{
+    const s = subjectById(id);
+    const p = state.points[id];
+    const r = recoForPoints(p);
+    return `<div class="reco-card ${r.cls}">
+      <strong>${s.name}</strong> <span class="pill ${r.cls}">${r.label}</span>
+      ${p!==undefined ? `<div style="margin-top:4px;">Aktuell: ${p} Punkte</div>`:''}
+      <div style="margin-top:4px;color:var(--gray)">${r.advice}</div>
+    </div>`;
+  }).join('') + `<div style="margin-top:8px;font-size:.78rem;color:var(--gray)">
+    ℹ️ Faustregel für Block I: mindestens 200 von max. 600 Punkten nötig, höchstens 7 Kurse unter 5 Punkten, kein Kurs mit 0 Punkten.
+  </div>`;
+}
+
+function render(){
+  renderGrid();
+  const issues = validate();
+  renderSummary(issues);
+  renderRecommendations();
+}
+
+loadState();
+render();
+</script>
+</body>
+</html>
