@@ -28,10 +28,11 @@ Schulen können zusätzliche organisatorische Einschränkungen haben.
 
 ## Entwicklung
 
-Die App besteht aus einer einzigen statischen HTML-Datei (`index.html`,
+Die App besteht aus einer einzigen statischen HTML-Datei (`site/index.html`,
 HTML/CSS/Vanilla-JS, keine Build-Tools nötig). Lokal testen:
 
 ```bash
+cd site
 python3 -m http.server 8080
 # dann im Browser: http://localhost:8080/index.html
 ```
