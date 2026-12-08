@@ -8,6 +8,8 @@ gymnasialen Oberstufe in **Rheinland-Pfalz** zu verstehen und zu prüfen.
 
 ## Funktionen
 
+- Mehrsprachig: Deutsch, Englisch, Türkisch (automatische Erkennung der Browsersprache,
+  manuell umschaltbar, Auswahl wird gespeichert)
 - Auswahl von 3 Leistungsfächern (LK) und mindestens 7 Grundfächern (GK)
 - Automatische Prüfung der Pflichtbindungen aus der Oberstufenverordnung (GymOStV):
   Deutsch, Mathematik, Sport, Fremdsprache(n), Naturwissenschaft(en),

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fächerwahl-Checker · MSS Rheinland-Pfalz</title>
+<title id="pageTitle">Fächerwahl-Checker · MSS Rheinland-Pfalz</title>
 <style>
   :root{
     --blue:#1d4e89; --blue-light:#eaf1fb; --green:#1e8a4c; --red:#c0392b;
@@ -11,9 +11,12 @@
   }
   *{box-sizing:border-box;}
   body{font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:var(--bg);color:#202733;}
-  header{background:var(--blue);color:#fff;padding:22px 20px;text-align:center;}
+  header{background:var(--blue);color:#fff;padding:22px 20px;text-align:center;position:relative;}
   header h1{margin:0 0 4px;font-size:1.5rem;}
   header p{margin:0;opacity:.9;font-size:.92rem;}
+  .lang-switch{position:absolute;top:14px;right:16px;display:flex;gap:4px;}
+  .lang-switch button{cursor:pointer;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.08);color:#fff;border-radius:6px;padding:4px 9px;font-size:.78rem;font-weight:600;}
+  .lang-switch button.active{background:#fff;color:var(--blue);}
   .wrap{max-width:980px;margin:0 auto;padding:20px;}
   .disclaimer{background:#fff7e6;border:1px solid #f0c36d;border-radius:8px;padding:12px 14px;font-size:.85rem;margin-bottom:20px;color:#6b4d05;}
   .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
@@ -60,90 +63,287 @@
 </head>
 <body>
 <header>
-  <h1>🎓 Fächerwahl-Checker</h1>
-  <p>Mainzer Studienstufe (MSS) · Gymnasiale Oberstufe Rheinland-Pfalz</p>
+  <div class="lang-switch" id="langSwitch"></div>
+  <h1 id="headerTitle">🎓 Fächerwahl-Checker</h1>
+  <p id="headerSubtitle">Mainzer Studienstufe (MSS) · Gymnasiale Oberstufe Rheinland-Pfalz</p>
 </header>
 <div class="wrap">
 
-  <div class="disclaimer">
-    ⚠️ <strong>Hinweis:</strong> Dieses Tool bildet die allgemeinen Regeln der Oberstufenverordnung (GymOStV) und
-    Abiturprüfungsordnung (AbiPrO) nach bestem Wissen nach, ersetzt aber <strong>keine verbindliche Beratung</strong>
-    durch die MSS-Koordination deiner Schule. Einzelne Schulen können zusätzliche organisatorische Einschränkungen haben.
-  </div>
+  <div class="disclaimer" id="disclaimerBox"></div>
 
   <div class="card">
-    <h2><span class="step">1</span> Fächer wählen &amp; Noten einschätzen</h2>
-    <p style="font-size:.85rem;color:var(--gray)">
-      Wähle genau <strong>3 Leistungsfächer (LK)</strong> und mindestens <strong>7 Grundfächer (GK)</strong>.
-      Trage optional deine aktuelle Punktzahl (0–15, wie im MSS-Notensystem) ein, um eine Eignungs-Einschätzung zu erhalten.
-    </p>
-    <div class="legend">🔵 = als Leistungsfach gewählt &nbsp; 🟢 = als Grundfach gewählt &nbsp; grau = nicht gewählt</div>
+    <h2><span class="step">1</span> <span id="step1Title"></span></h2>
+    <p style="font-size:.85rem;color:var(--gray)" id="step1Desc"></p>
+    <div class="legend" id="legendText"></div>
     <div id="subjectsGrid" class="subjects-grid" style="margin-top:12px;"></div>
   </div>
 
   <div class="card">
-    <h2><span class="step">2</span> Regel-Check</h2>
+    <h2><span class="step">2</span> <span id="step2Title"></span></h2>
     <div id="summary"></div>
     <div id="issues"></div>
   </div>
 
   <div class="card">
-    <h2><span class="step">3</span> Empfehlungen zu deinen Leistungsfächern</h2>
-    <div id="recommendations" style="font-size:.85rem;color:var(--gray)">Wähle oben 3 Leistungsfächer, um Empfehlungen zu sehen.</div>
+    <h2><span class="step">3</span> <span id="step3Title"></span></h2>
+    <div id="recommendations" style="font-size:.85rem;color:var(--gray)"></div>
   </div>
 
   <div class="actions">
-    <button onclick="resetAll()" class="secondary">Zurücksetzen</button>
+    <button onclick="resetAll()" class="secondary" id="resetButton"></button>
   </div>
 
 </div>
-<footer>Kein offizielles Angebot des Bildungsministeriums RLP · Datenbasis: GymOStV &amp; AbiPrO (Stand bester verfügbarer Information) · Alle Eingaben bleiben lokal in deinem Browser (localStorage), es gibt keinen Server.</footer>
+<footer id="footerText"></footer>
 
 <script>
+// ---------- I18N ----------
+const I18N = {
+  de: {
+    pageTitle: 'Fächerwahl-Checker · MSS Rheinland-Pfalz',
+    headerTitle: '🎓 Fächerwahl-Checker',
+    headerSubtitle: 'Mainzer Studienstufe (MSS) · Gymnasiale Oberstufe Rheinland-Pfalz',
+    disclaimer: '⚠️ <strong>Hinweis:</strong> Dieses Tool bildet die allgemeinen Regeln der Oberstufenverordnung (GymOStV) und Abiturprüfungsordnung (AbiPrO) nach bestem Wissen nach, ersetzt aber <strong>keine verbindliche Beratung</strong> durch die MSS-Koordination deiner Schule. Einzelne Schulen können zusätzliche organisatorische Einschränkungen haben.',
+    step1Title: 'Fächer wählen &amp; Noten einschätzen',
+    step1Desc: 'Wähle genau <strong>3 Leistungsfächer (LK)</strong> und mindestens <strong>7 Grundfächer (GK)</strong>. Trage optional deine aktuelle Punktzahl (0–15, wie im MSS-Notensystem) ein, um eine Eignungs-Einschätzung zu erhalten.',
+    legend: '🔵 = als Leistungsfach gewählt &nbsp; 🟢 = als Grundfach gewählt &nbsp; grau = nicht gewählt',
+    step2Title: 'Regel-Check',
+    step3Title: 'Empfehlungen zu deinen Leistungsfächern',
+    step3Empty: 'Wähle oben 3 Leistungsfächer, um Empfehlungen zu sehen.',
+    resetButton: 'Zurücksetzen',
+    footer: 'Kein offizielles Angebot des Bildungsministeriums RLP · Datenbasis: GymOStV &amp; AbiPrO (Stand bester verfügbarer Information) · Alle Eingaben bleiben lokal in deinem Browser (localStorage), es gibt keinen Server.',
+    maxLkAlert: 'Du kannst maximal 3 Leistungsfächer wählen. Entferne zuerst eines.',
+    pointsPlaceholder: 'Punkte (0–15)…',
+    pointsUnit: '{p} Punkte',
+    condPrefix: 'LK nur wählbar wenn:',
+    fieldLabel: 'Feld {x}',
+    sportLabel: 'Sport',
+    summaryLkChosen: 'Leistungsfächer gewählt',
+    summaryGkChosen: 'Grundfächer gewählt (mind. 7)',
+    summaryTotal: 'Fächer insgesamt',
+    summaryStatus: 'Status',
+    statusOk: '✅ Kombination erfüllt die Pflichtbindungen',
+    statusFail: '❌ {n} offene Punkt(e)',
+    issue_exactLk: 'Es müssen genau 3 Leistungsfächer gewählt werden (aktuell: {n}).',
+    issue_minGk: 'Es müssen mindestens 7 Grundfächer gewählt werden (aktuell: {n}).',
+    issue_deutsch: 'Deutsch ist Pflicht (als LK oder GK).',
+    issue_mathe: 'Mathematik ist Pflicht (als LK oder GK).',
+    issue_sport: 'Sport ist Pflicht (als LK oder GK).',
+    issue_fremdsprache: 'Mindestens eine Fremdsprache ist Pflicht.',
+    issue_natur: 'Mindestens eine Naturwissenschaft (Physik/Chemie/Biologie) ist Pflicht.',
+    issue_gesellschaft: 'Es müssen beide Fächer Geschichte und Sozialkunde/Erdkunde belegt werden.',
+    issue_religion: 'Religion/Ethik ist Pflicht (Ausnahme: Philosophie-LK kann es in bestimmten Fällen ersetzen, Religion/Ethik muss dann als GK weiterlaufen).',
+    issue_philoReligion: 'Wenn Philosophie LK ist, muss Religion/Ethik zusätzlich als Grundfach belegt werden.',
+    issue_kunst: 'Mindestens ein künstlerisches Fach (Kunst/Musik/Darstellendes Spiel) ist Pflicht (Zeitpunkt je nach G8/G9 unterschiedlich).',
+    issue_extra: 'Zusätzlich zur Pflicht muss eine weitere Fremdsprache, eine weitere Naturwissenschaft oder Informatik belegt werden.',
+    hint_aufgabenfeld: 'Deine 3 Leistungsfächer decken nicht alle drei Aufgabenfelder (I: sprachlich-künstlerisch, II: gesellschaftswiss., III: mathematisch-naturwiss.) ab. Das ist an manchen Schulen zulässig, kläre dies aber mit deiner MSS-Koordination.',
+    issue_lkCondFailed: '{name} kann laut deinen Angaben nicht als Leistungsfach gewählt werden: {cond} ist nicht erfüllt.',
+    recoNone: 'Keine Noten eingetragen',
+    recoNoneAdvice: 'Trage eine Punktzahl ein, um eine Einschätzung zu erhalten.',
+    recoGood: 'Gut geeignet',
+    recoGoodAdvice: 'Stabile Leistung – ein LK in diesem Fach ist gut tragbar.',
+    recoMid: 'Mit Vorsicht geeignet',
+    recoMidAdvice: 'Durchschnittlich. Bedenke: LK-Kurse zählen in Block I doppelt – eine schwächere Note wirkt sich stärker aus als im GK.',
+    recoBad: 'Eher nicht empfohlen',
+    recoBadAdvice: 'Unter 5 Punkten gilt ein Kurs als "Unterkurs". In Block I dürfen höchstens 7 Kurse unter 5 Punkte haben und keiner darf 0 Punkte haben – als LK (doppelt gewertet) ist das Risiko besonders hoch.',
+    recoCurrent: 'Aktuell: {p} Punkte',
+    recoFootnote: 'ℹ️ Faustregel für Block I: mindestens 200 von max. 600 Punkten nötig, höchstens 7 Kurse unter 5 Punkten, kein Kurs mit 0 Punkten.'
+  },
+  en: {
+    pageTitle: 'Subject Choice Checker · MSS Rhineland-Palatinate',
+    headerTitle: '🎓 Subject Choice Checker',
+    headerSubtitle: 'Mainzer Studienstufe (MSS) · Upper secondary school, Rhineland-Palatinate',
+    disclaimer: '⚠️ <strong>Note:</strong> This tool reflects the general rules of the Oberstufenverordnung (GymOStV) and Abiturprüfungsordnung (AbiPrO) to the best of our knowledge, but does <strong>not replace binding advice</strong> from your school\'s MSS coordinator. Individual schools may have additional organisational restrictions.',
+    step1Title: 'Choose subjects &amp; estimate grades',
+    step1Desc: 'Choose exactly <strong>3 advanced-level subjects (LK)</strong> and at least <strong>7 standard-level subjects (GK)</strong>. Optionally enter your current points (0–15, as in the MSS grading system) to get a suitability estimate.',
+    legend: '🔵 = chosen as advanced-level (LK) &nbsp; 🟢 = chosen as standard-level (GK) &nbsp; grey = not chosen',
+    step2Title: 'Rule check',
+    step3Title: 'Recommendations for your advanced-level subjects',
+    step3Empty: 'Choose 3 advanced-level subjects above to see recommendations.',
+    resetButton: 'Reset',
+    footer: 'Not an official offering of the RLP Ministry of Education · Based on GymOStV &amp; AbiPrO (best available information) · All input stays local in your browser (localStorage), there is no server.',
+    maxLkAlert: 'You can choose a maximum of 3 advanced-level subjects (LK). Remove one first.',
+    pointsPlaceholder: 'Points (0–15)…',
+    pointsUnit: '{p} points',
+    condPrefix: 'Can only be chosen as LK if:',
+    fieldLabel: 'Field {x}',
+    sportLabel: 'Sports',
+    summaryLkChosen: 'Advanced-level subjects (LK) chosen',
+    summaryGkChosen: 'Standard-level subjects (GK) chosen (min. 7)',
+    summaryTotal: 'Total subjects',
+    summaryStatus: 'Status',
+    statusOk: '✅ Combination meets the mandatory requirements',
+    statusFail: '❌ {n} open issue(s)',
+    issue_exactLk: 'Exactly 3 advanced-level subjects (LK) must be chosen (currently: {n}).',
+    issue_minGk: 'At least 7 standard-level subjects (GK) must be chosen (currently: {n}).',
+    issue_deutsch: 'German is mandatory (as LK or GK).',
+    issue_mathe: 'Mathematics is mandatory (as LK or GK).',
+    issue_sport: 'Sports is mandatory (as LK or GK).',
+    issue_fremdsprache: 'At least one foreign language is mandatory.',
+    issue_natur: 'At least one science subject (Physics/Chemistry/Biology) is mandatory.',
+    issue_gesellschaft: 'Both History and Social Studies/Geography must be taken.',
+    issue_religion: 'Religion/Ethics is mandatory (exception: a Philosophy LK may replace it in certain cases, but Religion/Ethics must then continue as a GK).',
+    issue_philoReligion: 'If Philosophy is an LK, Religion/Ethics must additionally be taken as a GK.',
+    issue_kunst: 'At least one artistic subject (Art/Music/Drama) is mandatory (timing differs by G8/G9 track).',
+    issue_extra: 'In addition to the mandatory subjects, a further foreign language, a further science subject, or Computer Science must be taken.',
+    hint_aufgabenfeld: 'Your 3 advanced-level subjects do not cover all three subject areas (I: languages/arts, II: social sciences, III: maths/sciences). This may be allowed at some schools, but please check with your MSS coordinator.',
+    issue_lkCondFailed: 'Based on your input, {name} cannot be chosen as an advanced-level subject: the condition "{cond}" is not met.',
+    recoNone: 'No grade entered',
+    recoNoneAdvice: 'Enter a point value to get a suitability estimate.',
+    recoGood: 'Well suited',
+    recoGoodAdvice: 'Stable performance – an LK in this subject is well manageable.',
+    recoMid: 'Suitable with caution',
+    recoMidAdvice: 'Average. Keep in mind: LK courses count double in Block I – a weaker grade has a stronger effect than in a GK.',
+    recoBad: 'Not recommended',
+    recoBadAdvice: 'Below 5 points a course counts as "underperforming" (Unterkurs). In Block I at most 7 courses may be below 5 points and none may be 0 points – as an LK (counted double) the risk is especially high.',
+    recoCurrent: 'Currently: {p} points',
+    recoFootnote: 'ℹ️ Rule of thumb for Block I: at least 200 of max. 600 points required, at most 7 courses below 5 points, no course with 0 points.'
+  },
+  tr: {
+    pageTitle: 'Ders Seçimi Kontrolcüsü · MSS Ren-Pfalz',
+    headerTitle: '🎓 Ders Seçimi Kontrolcüsü',
+    headerSubtitle: 'Mainzer Studienstufe (MSS) · Ren-Pfalz Lise Üst Kademesi',
+    disclaimer: '⚠️ <strong>Not:</strong> Bu araç, Lise Üst Kademe Yönetmeliği\'nin (GymOStV) ve Abitur Sınav Yönetmeliği\'nin (AbiPrO) genel kurallarını elimizdeki en iyi bilgiye göre yansıtır, ancak okulunuzun MSS koordinatörünün <strong>bağlayıcı danışmanlığının yerini tutmaz</strong>. Okullar ek organizasyonel kısıtlamalara sahip olabilir.',
+    step1Title: 'Dersleri seç ve notlarını değerlendir',
+    step1Desc: 'Tam olarak <strong>3 Leistungsfach (LK – ileri seviye ders)</strong> ve en az <strong>7 Grundfach (GK – temel seviye ders)</strong> seç. Uygunluk değerlendirmesi almak için isteğe bağlı olarak güncel puanını (MSS not sistemindeki gibi 0–15) gir.',
+    legend: '🔵 = LK (ileri seviye) olarak seçildi &nbsp; 🟢 = GK (temel seviye) olarak seçildi &nbsp; gri = seçilmedi',
+    step2Title: 'Kural kontrolü',
+    step3Title: 'Leistungsfach (LK) seçimlerin için öneriler',
+    step3Empty: 'Önerileri görmek için yukarıdan 3 Leistungsfach (LK) seç.',
+    resetButton: 'Sıfırla',
+    footer: 'RLP Eğitim Bakanlığı\'nın resmi bir hizmeti değildir · Veri kaynağı: GymOStV ve AbiPrO (mevcut en iyi bilgiye göre) · Tüm girdiler tarayıcında yerel olarak kalır (localStorage), sunucu kullanılmaz.',
+    maxLkAlert: 'En fazla 3 Leistungsfach (LK) seçebilirsin. Önce birini kaldır.',
+    pointsPlaceholder: 'Puan (0–15)…',
+    pointsUnit: '{p} puan',
+    condPrefix: 'Sadece şu şartla LK olarak seçilebilir:',
+    fieldLabel: 'Alan {x}',
+    sportLabel: 'Beden Eğitimi',
+    summaryLkChosen: 'Seçilen Leistungsfach (LK) sayısı',
+    summaryGkChosen: 'Seçilen Grundfach (GK) sayısı (en az 7)',
+    summaryTotal: 'Toplam ders sayısı',
+    summaryStatus: 'Durum',
+    statusOk: '✅ Kombinasyon zorunlu koşulları karşılıyor',
+    statusFail: '❌ {n} eksik nokta',
+    issue_exactLk: 'Tam olarak 3 Leistungsfach (LK) seçilmelidir (şu anda: {n}).',
+    issue_minGk: 'En az 7 Grundfach (GK) seçilmelidir (şu anda: {n}).',
+    issue_deutsch: 'Almanca zorunludur (LK veya GK olarak).',
+    issue_mathe: 'Matematik zorunludur (LK veya GK olarak).',
+    issue_sport: 'Beden Eğitimi zorunludur (LK veya GK olarak).',
+    issue_fremdsprache: 'En az bir yabancı dil zorunludur.',
+    issue_natur: 'En az bir fen bilimi dersi (Fizik/Kimya/Biyoloji) zorunludur.',
+    issue_gesellschaft: 'Hem Tarih hem de Sosyal Bilgiler/Coğrafya dersleri alınmalıdır.',
+    issue_religion: 'Din Bilgisi/Etik zorunludur (istisna: Felsefe LK\'si belirli durumlarda bunun yerini alabilir, ancak bu durumda Din Bilgisi/Etik GK olarak devam etmelidir).',
+    issue_philoReligion: 'Felsefe LK ise, Din Bilgisi/Etik ayrıca GK olarak alınmalıdır.',
+    issue_kunst: 'En az bir sanat dersi (Görsel Sanatlar/Müzik/Tiyatro) zorunludur (zamanlama G8/G9\'a göre değişir).',
+    issue_extra: 'Zorunlu derslere ek olarak bir yabancı dil daha, bir fen bilimi dersi daha veya Bilişim Teknolojileri alınmalıdır.',
+    hint_aufgabenfeld: '3 Leistungsfach\'ın (LK) her üç alanı (I: dil/sanat, II: sosyal bilimler, III: matematik/fen) kapsamıyor. Bazı okullarda buna izin verilebilir, ancak MSS koordinatörünle görüş.',
+    issue_lkCondFailed: 'Girdiğin bilgilere göre {name} dersi LK olarak seçilemez: "{cond}" şartı sağlanmıyor.',
+    recoNone: 'Not girilmedi',
+    recoNoneAdvice: 'Uygunluk değerlendirmesi için bir puan gir.',
+    recoGood: 'İyi uygun',
+    recoGoodAdvice: 'İstikrarlı performans – bu derste LK iyi taşınabilir.',
+    recoMid: 'Dikkatle uygun',
+    recoMidAdvice: 'Ortalama. Unutma: LK dersleri Block I\'de çift sayılır – zayıf bir not GK\'ye göre daha güçlü etki eder.',
+    recoBad: 'Önerilmez',
+    recoBadAdvice: '5 puanın altı "Unterkurs" (zayıf kurs) sayılır. Block I\'de en fazla 7 ders 5 puanın altında olabilir ve hiçbiri 0 puan olamaz – çift sayılan LK\'de risk özellikle yüksektir.',
+    recoCurrent: 'Şu anki durum: {p} puan',
+    recoFootnote: 'ℹ️ Block I için genel kural: en az 200, en fazla 600 puan gerekir, en fazla 7 ders 5 puanın altında olabilir, hiçbir ders 0 puan olamaz.'
+  }
+};
+
+const SUBJECT_NAMES = {
+  deutsch: {de:'Deutsch', en:'German', tr:'Almanca'},
+  englisch: {de:'Englisch', en:'English', tr:'İngilizce'},
+  franzoesisch: {de:'Französisch', en:'French', tr:'Fransızca'},
+  latein: {de:'Latein', en:'Latin', tr:'Latince'},
+  spanisch: {de:'Spanisch', en:'Spanish', tr:'İspanyolca'},
+  russisch: {de:'Russisch', en:'Russian', tr:'Rusça'},
+  kunst: {de:'Bildende Kunst', en:'Fine Arts', tr:'Görsel Sanatlar'},
+  musik: {de:'Musik', en:'Music', tr:'Müzik'},
+  ds: {de:'Darstellendes Spiel', en:'Drama', tr:'Tiyatro/Drama'},
+  geschichte: {de:'Geschichte', en:'History', tr:'Tarih'},
+  sozialkunde: {de:'Sozialkunde/Erdkunde', en:'Social Studies/Geography', tr:'Sosyal Bilgiler/Coğrafya'},
+  religion: {de:'Religion / Ethik', en:'Religion / Ethics', tr:'Din Bilgisi / Etik'},
+  philosophie: {de:'Philosophie', en:'Philosophy', tr:'Felsefe'},
+  mathe: {de:'Mathematik', en:'Mathematics', tr:'Matematik'},
+  physik: {de:'Physik', en:'Physics', tr:'Fizik'},
+  chemie: {de:'Chemie', en:'Chemistry', tr:'Kimya'},
+  biologie: {de:'Biologie', en:'Biology', tr:'Biyoloji'},
+  informatik: {de:'Informatik', en:'Computer Science', tr:'Bilişim Teknolojileri'},
+  sport: {de:'Sport', en:'Sports', tr:'Beden Eğitimi'}
+};
+
+const COND_LABELS = {
+  sekI_fremdsprache: {de:'durchgehend seit Sek. I belegt', en:'continuously taken since lower secondary (Sek. I)', tr:'Sek. I\'den beri kesintisiz alınmış olmalı'},
+  philo_wahlfach: {de:'vorher als Wahlfach Philosophie belegt', en:'Philosophy taken as an elective beforehand', tr:'daha önce seçmeli ders olarak Felsefe alınmış olmalı'},
+  informatik_durchgehend: {de:'durchgehend ab Kl. 7 (oder Wahlpflicht in 2 Jahren davor) belegt', en:'taken continuously from grade 7 (or as a compulsory elective in the 2 years before)', tr:'7. sınıftan itibaren kesintisiz (veya önceki 2 yılda seçmeli zorunlu ders olarak) alınmış olmalı'}
+};
+
+function t(key, params){
+  let str = (I18N[state.lang] && I18N[state.lang][key]) || I18N.de[key] || key;
+  if(params){
+    Object.keys(params).forEach(k=>{ str = str.replace(new RegExp('\\{'+k+'\\}','g'), params[k]); });
+  }
+  return str;
+}
+function subjectName(id){ return SUBJECT_NAMES[id][state.lang] || SUBJECT_NAMES[id].de; }
+function condLabel(flag){ return COND_LABELS[flag][state.lang] || COND_LABELS[flag].de; }
+
 // ---------- DATA MODEL ----------
 // aufgabenfeld: I = sprachlich-literarisch-künstlerisch, II = gesellschaftswissenschaftlich, III = mathematisch-naturwissenschaftlich-technisch, null = kein Aufgabenfeld (Sport)
 const SUBJECTS = [
-  {id:'deutsch', name:'Deutsch', field:'I', lk:true, pflicht:'deutsch'},
-  {id:'englisch', name:'Englisch', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache', condLabel:'durchgehend seit Sek. I belegt'},
-  {id:'franzoesisch', name:'Französisch', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache', condLabel:'durchgehend seit Sek. I belegt'},
-  {id:'latein', name:'Latein', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache', condLabel:'durchgehend seit Sek. I belegt'},
-  {id:'spanisch', name:'Spanisch', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache', condLabel:'durchgehend seit Sek. I belegt'},
-  {id:'russisch', name:'Russisch', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache', condLabel:'durchgehend seit Sek. I belegt'},
-  {id:'kunst', name:'Bildende Kunst', field:'I', group:'kuenstlerisch', lk:true},
-  {id:'musik', name:'Musik', field:'I', group:'kuenstlerisch', lk:true},
-  {id:'ds', name:'Darstellendes Spiel', field:'I', group:'kuenstlerisch', lk:false},
-  {id:'geschichte', name:'Geschichte', field:'II', group:'gesellschaft', lk:true},
-  {id:'sozialkunde', name:'Sozialkunde/Erdkunde', field:'II', group:'gesellschaft', lk:true},
-  {id:'religion', name:'Religion / Ethik', field:'II', group:'religion', lk:true},
-  {id:'philosophie', name:'Philosophie', field:'II', group:'religion', lk:true, condFlag:'philo_wahlfach', condLabel:'vorher als Wahlfach Philosophie belegt'},
-  {id:'mathe', name:'Mathematik', field:'III', lk:true, pflicht:'mathe'},
-  {id:'physik', name:'Physik', field:'III', group:'natur', lk:true},
-  {id:'chemie', name:'Chemie', field:'III', group:'natur', lk:true},
-  {id:'biologie', name:'Biologie', field:'III', group:'natur', lk:true},
-  {id:'informatik', name:'Informatik', field:'III', group:'informatik', lk:true, condFlag:'informatik_durchgehend', condLabel:'durchgehend ab Kl. 7 (oder Wahlpflicht in 2 Jahren davor) belegt'},
-  {id:'sport', name:'Sport', field:null, lk:true, pflicht:'sport'},
+  {id:'deutsch', field:'I', lk:true, pflicht:'deutsch'},
+  {id:'englisch', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache'},
+  {id:'franzoesisch', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache'},
+  {id:'latein', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache'},
+  {id:'spanisch', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache'},
+  {id:'russisch', field:'I', group:'fremdsprache', lk:true, condFlag:'sekI_fremdsprache'},
+  {id:'kunst', field:'I', group:'kuenstlerisch', lk:true},
+  {id:'musik', field:'I', group:'kuenstlerisch', lk:true},
+  {id:'ds', field:'I', group:'kuenstlerisch', lk:false},
+  {id:'geschichte', field:'II', group:'gesellschaft', lk:true},
+  {id:'sozialkunde', field:'II', group:'gesellschaft', lk:true},
+  {id:'religion', field:'II', group:'religion', lk:true},
+  {id:'philosophie', field:'II', group:'religion', lk:true, condFlag:'philo_wahlfach'},
+  {id:'mathe', field:'III', lk:true, pflicht:'mathe'},
+  {id:'physik', field:'III', group:'natur', lk:true},
+  {id:'chemie', field:'III', group:'natur', lk:true},
+  {id:'biologie', field:'III', group:'natur', lk:true},
+  {id:'informatik', field:'III', group:'informatik', lk:true, condFlag:'informatik_durchgehend'},
+  {id:'sport', field:null, lk:true, pflicht:'sport'}
 ];
 
-const STORAGE_KEY = 'faecherwahl_checker_v1';
+const STORAGE_KEY = 'faecherwahl_checker_v2';
+const LANGS = ['de','en','tr'];
 
 let state = {
+  lang: (navigator.language||'de').slice(0,2),
   lk: [],          // 3 subject ids chosen as Leistungsfach
   gk: [],          // subject ids chosen as Grundfach
   points: {},      // subjectId -> 0..15
   flags: {}        // condFlag -> bool
 };
+if(!LANGS.includes(state.lang)) state.lang = 'de';
 
 function loadState(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
     if(raw) state = Object.assign(state, JSON.parse(raw));
   }catch(e){}
+  if(!LANGS.includes(state.lang)) state.lang = 'de';
 }
 function saveState(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 function resetAll(){
-  state = {lk:[], gk:[], points:{}, flags:{}};
+  const lang = state.lang;
+  state = {lang, lk:[], gk:[], points:{}, flags:{}};
+  saveState();
+  render();
+}
+function setLang(lang){
+  if(!LANGS.includes(lang)) return;
+  state.lang = lang;
   saveState();
   render();
 }
@@ -162,7 +362,7 @@ function toggleLK(id){
   if(state.lk.includes(id)){
     state.lk = state.lk.filter(x=>x!==id);
   } else {
-    if(state.lk.length>=3){ alert('Du kannst maximal 3 Leistungsfächer wählen. Entferne zuerst eines.'); return; }
+    if(state.lk.length>=3){ alert(t('maxLkAlert')); return; }
     state.lk = state.lk.filter(x=>x!==id);
     state.lk.push(id);
     state.gk = state.gk.filter(x=>x!==id); // can't be both
@@ -197,6 +397,26 @@ function setFlag(flag, checked){
   render();
 }
 
+// ---------- RENDER STATIC TEXT ----------
+function renderStaticText(){
+  document.documentElement.lang = state.lang;
+  document.getElementById('pageTitle').textContent = t('pageTitle');
+  document.title = t('pageTitle');
+  document.getElementById('headerTitle').textContent = t('headerTitle');
+  document.getElementById('headerSubtitle').textContent = t('headerSubtitle');
+  document.getElementById('disclaimerBox').innerHTML = t('disclaimer');
+  document.getElementById('step1Title').innerHTML = t('step1Title');
+  document.getElementById('step1Desc').innerHTML = t('step1Desc');
+  document.getElementById('legendText').innerHTML = t('legend');
+  document.getElementById('step2Title').textContent = t('step2Title');
+  document.getElementById('step3Title').textContent = t('step3Title');
+  document.getElementById('resetButton').textContent = t('resetButton');
+  document.getElementById('footerText').innerHTML = t('footer');
+
+  const langSwitch = document.getElementById('langSwitch');
+  langSwitch.innerHTML = LANGS.map(l=>`<button class="${state.lang===l?'active':''}" onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join('');
+}
+
 // ---------- RENDER SUBJECT GRID ----------
 function renderGrid(){
   const grid = document.getElementById('subjectsGrid');
@@ -206,13 +426,13 @@ function renderGrid(){
     const isLK = state.lk.includes(s.id);
     const isGK = state.gk.includes(s.id);
     div.className = 'subj' + (isLK ? ' lk-selected':'');
-    const fieldTag = s.field ? `Feld ${s.field}` : 'Sport';
+    const fieldTag = s.field ? t('fieldLabel',{x:s.field}) : t('sportLabel');
 
     let condHtml = '';
     if(s.condFlag){
       const checked = state.flags[s.condFlag] ? 'checked' : '';
       condHtml = `<div class="condition show">
-        <label><input type="checkbox" ${checked} onchange="setFlag('${s.condFlag}', this.checked)"> LK nur wählbar wenn: ${s.condLabel}</label>
+        <label><input type="checkbox" ${checked} onchange="setFlag('${s.condFlag}', this.checked)"> ${t('condPrefix')} ${condLabel(s.condFlag)}</label>
       </div>`;
     }
 
@@ -222,7 +442,7 @@ function renderGrid(){
 
     div.innerHTML = `
       <div class="subj-top">
-        <span class="subj-name">${s.name}</span>
+        <span class="subj-name">${subjectName(s.id)}</span>
         <span class="tag">${fieldTag}</span>
       </div>
       <div class="subj-controls">
@@ -231,8 +451,8 @@ function renderGrid(){
       </div>
       ${condHtml}
       <select class="points" onchange="setPoints('${s.id}', this.value)">
-        <option value="">Punkte (0–15)…</option>
-        ${Array.from({length:16},(_,i)=>15-i).map(p=>`<option value="${p}" ${state.points[s.id]===p?'selected':''}>${p} Punkte</option>`).join('')}
+        <option value="">${t('pointsPlaceholder')}</option>
+        ${Array.from({length:16},(_,i)=>15-i).map(p=>`<option value="${p}" ${state.points[s.id]===p?'selected':''}>${t('pointsUnit',{p})}</option>`).join('')}
       </select>
     `;
     grid.appendChild(div);
@@ -246,49 +466,49 @@ function validate(){
   const has = id => belegt.includes(id);
 
   // 1. Exactly 3 LK
-  if(state.lk.length < 3) issues.push({type:'err', text:`Es müssen genau 3 Leistungsfächer gewählt werden (aktuell: ${state.lk.length}).`});
+  if(state.lk.length < 3) issues.push({type:'err', text:t('issue_exactLk',{n:state.lk.length})});
 
   // 2. Minimum 7 GK
-  if(state.gk.length < 7) issues.push({type:'err', text:`Es müssen mindestens 7 Grundfächer gewählt werden (aktuell: ${state.gk.length}).`});
+  if(state.gk.length < 7) issues.push({type:'err', text:t('issue_minGk',{n:state.gk.length})});
 
   // 3. Pflichtfächer durchgehend
-  if(!has('deutsch')) issues.push({type:'err', text:'Deutsch ist Pflicht (als LK oder GK).'});
-  if(!has('mathe')) issues.push({type:'err', text:'Mathematik ist Pflicht (als LK oder GK).'});
-  if(!has('sport')) issues.push({type:'err', text:'Sport ist Pflicht (als LK oder GK).'});
+  if(!has('deutsch')) issues.push({type:'err', text:t('issue_deutsch')});
+  if(!has('mathe')) issues.push({type:'err', text:t('issue_mathe')});
+  if(!has('sport')) issues.push({type:'err', text:t('issue_sport')});
 
   const fremdsprachen = SUBJECTS.filter(s=>s.group==='fremdsprache').map(s=>s.id);
   const belegteFremdsprachen = fremdsprachen.filter(has);
-  if(belegteFremdsprachen.length < 1) issues.push({type:'err', text:'Mindestens eine Fremdsprache ist Pflicht.'});
+  if(belegteFremdsprachen.length < 1) issues.push({type:'err', text:t('issue_fremdsprache')});
 
   const naturwissenschaften = SUBJECTS.filter(s=>s.group==='natur').map(s=>s.id);
   const belegteNatur = naturwissenschaften.filter(has);
-  if(belegteNatur.length < 1) issues.push({type:'err', text:'Mindestens eine Naturwissenschaft (Physik/Chemie/Biologie) ist Pflicht.'});
+  if(belegteNatur.length < 1) issues.push({type:'err', text:t('issue_natur')});
 
   const gesellschaft = SUBJECTS.filter(s=>s.group==='gesellschaft').map(s=>s.id);
   const belegteGesellschaft = gesellschaft.filter(has);
-  if(belegteGesellschaft.length < 2) issues.push({type:'err', text:'Es müssen beide Fächer Geschichte und Sozialkunde/Erdkunde belegt werden.'});
+  if(belegteGesellschaft.length < 2) issues.push({type:'err', text:t('issue_gesellschaft')});
 
-  if(!has('religion') && !has('philosophie')) issues.push({type:'err', text:'Religion/Ethik ist Pflicht (Ausnahme: Philosophie-LK kann es in bestimmten Fällen ersetzen, Religion/Ethik muss dann als GK weiterlaufen).'});
-  if(state.lk.includes('philosophie') && !has('religion')) issues.push({type:'err', text:'Wenn Philosophie LK ist, muss Religion/Ethik zusätzlich als Grundfach belegt werden.'});
+  if(!has('religion') && !has('philosophie')) issues.push({type:'err', text:t('issue_religion')});
+  if(state.lk.includes('philosophie') && !has('religion')) issues.push({type:'err', text:t('issue_philoReligion')});
 
   const kuenstlerisch = SUBJECTS.filter(s=>s.group==='kuenstlerisch').map(s=>s.id);
-  if(!kuenstlerisch.some(has)) issues.push({type:'err', text:'Mindestens ein künstlerisches Fach (Kunst/Musik/Darstellendes Spiel) ist Pflicht (Zeitpunkt je nach G8/G9 unterschiedlich).'});
+  if(!kuenstlerisch.some(has)) issues.push({type:'err', text:t('issue_kunst')});
 
   // Zusatzbedingung: weitere Fremdsprache ODER weitere Naturwissenschaft ODER Informatik
   const extraOk = belegteFremdsprachen.length >= 2 || belegteNatur.length >= 2 || has('informatik');
-  if(!extraOk) issues.push({type:'err', text:'Zusätzlich zur Pflicht muss eine weitere Fremdsprache, eine weitere Naturwissenschaft oder Informatik belegt werden.'});
+  if(!extraOk) issues.push({type:'err', text:t('issue_extra')});
 
   // Soft hint: Aufgabenfeld-Abdeckung durch LKs
   const lkFields = new Set(state.lk.map(id=>subjectById(id).field).filter(Boolean));
   if(state.lk.length===3 && lkFields.size < 3){
-    issues.push({type:'hint', text:'Deine 3 Leistungsfächer decken nicht alle drei Aufgabenfelder (I: sprachlich-künstlerisch, II: gesellschaftswiss., III: mathematisch-naturwiss.) ab. Das ist an manchen Schulen zulässig, kläre dies aber mit deiner MSS-Koordination.'});
+    issues.push({type:'hint', text:t('hint_aufgabenfeld')});
   }
 
   // LK eligibility re-check (in case flags changed after selection)
   state.lk.forEach(id=>{
     const s = subjectById(id);
     if(s.condFlag && !state.flags[s.condFlag]){
-      issues.push({type:'err', text:`${s.name} kann laut deinen Angaben nicht als Leistungsfach gewählt werden: ${s.condLabel} ist nicht erfüllt.`});
+      issues.push({type:'err', text:t('issue_lkCondFailed',{name:subjectName(s.id), cond:condLabel(s.condFlag)})});
     }
   });
 
@@ -300,10 +520,10 @@ function renderSummary(issues){
   const summary = document.getElementById('summary');
   const belegtCount = state.lk.length + state.gk.length;
   summary.innerHTML = `
-    <div class="summary-line"><span>Leistungsfächer gewählt</span><span>${state.lk.length} / 3</span></div>
-    <div class="summary-line"><span>Grundfächer gewählt</span><span>${state.gk.length} (mind. 7)</span></div>
-    <div class="summary-line"><span>Fächer insgesamt</span><span>${belegtCount}</span></div>
-    <div class="summary-line"><span>Status</span><span class="${errCount===0?'ok':'fail'}">${errCount===0 ? '✅ Kombination erfüllt die Pflichtbindungen' : `❌ ${errCount} offene Punkt(e)`}</span></div>
+    <div class="summary-line"><span>${t('summaryLkChosen')}</span><span>${state.lk.length} / 3</span></div>
+    <div class="summary-line"><span>${t('summaryGkChosen')}</span><span>${state.gk.length}</span></div>
+    <div class="summary-line"><span>${t('summaryTotal')}</span><span>${belegtCount}</span></div>
+    <div class="summary-line"><span>${t('summaryStatus')}</span><span class="${errCount===0?'ok':'fail'}">${errCount===0 ? t('statusOk') : t('statusFail',{n:errCount})}</span></div>
   `;
   const issuesDiv = document.getElementById('issues');
   if(issues.length===0){
@@ -314,16 +534,16 @@ function renderSummary(issues){
 }
 
 function recoForPoints(p){
-  if(p === undefined || p === null) return {label:'Keine Noten eingetragen', cls:'mid', advice:'Trage eine Punktzahl ein, um eine Einschätzung zu erhalten.'};
-  if(p >= 10) return {label:'Gut geeignet', cls:'good', advice:'Stabile Leistung – ein LK in diesem Fach ist gut tragbar.'};
-  if(p >= 5) return {label:'Mit Vorsicht geeignet', cls:'mid', advice:'Durchschnittlich. Bedenke: LK-Kurse zählen in Block I doppelt – eine schwächere Note wirkt sich stärker aus als im GK.'};
-  return {label:'Eher nicht empfohlen', cls:'bad', advice:'Unter 5 Punkten gilt ein Kurs als "Unterkurs". In Block I dürfen höchstens 7 Kurse unter 5 Punkte haben und keiner darf 0 Punkte haben – als LK (doppelt gewertet) ist das Risiko besonders hoch.'};
+  if(p === undefined || p === null) return {label:t('recoNone'), cls:'mid', advice:t('recoNoneAdvice')};
+  if(p >= 10) return {label:t('recoGood'), cls:'good', advice:t('recoGoodAdvice')};
+  if(p >= 5) return {label:t('recoMid'), cls:'mid', advice:t('recoMidAdvice')};
+  return {label:t('recoBad'), cls:'bad', advice:t('recoBadAdvice')};
 }
 
 function renderRecommendations(){
   const div = document.getElementById('recommendations');
   if(state.lk.length===0){
-    div.innerHTML = 'Wähle oben 3 Leistungsfächer, um Empfehlungen zu sehen.';
+    div.innerHTML = t('step3Empty');
     return;
   }
   div.innerHTML = state.lk.map(id=>{
@@ -331,16 +551,15 @@ function renderRecommendations(){
     const p = state.points[id];
     const r = recoForPoints(p);
     return `<div class="reco-card ${r.cls}">
-      <strong>${s.name}</strong> <span class="pill ${r.cls}">${r.label}</span>
-      ${p!==undefined ? `<div style="margin-top:4px;">Aktuell: ${p} Punkte</div>`:''}
+      <strong>${subjectName(s.id)}</strong> <span class="pill ${r.cls}">${r.label}</span>
+      ${p!==undefined ? `<div style="margin-top:4px;">${t('recoCurrent',{p})}</div>`:''}
       <div style="margin-top:4px;color:var(--gray)">${r.advice}</div>
     </div>`;
-  }).join('') + `<div style="margin-top:8px;font-size:.78rem;color:var(--gray)">
-    ℹ️ Faustregel für Block I: mindestens 200 von max. 600 Punkten nötig, höchstens 7 Kurse unter 5 Punkten, kein Kurs mit 0 Punkten.
-  </div>`;
+  }).join('') + `<div style="margin-top:8px;font-size:.78rem;color:var(--gray)">${t('recoFootnote')}</div>`;
 }
 
 function render(){
+  renderStaticText();
   renderGrid();
   const issues = validate();
   renderSummary(issues);
