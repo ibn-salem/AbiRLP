@@ -18,9 +18,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Deploy to gh-pages branch
-        uses: peaceiris/actions-gh-pages@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./site
-          publish_branch: gh-pages
+          fetch-depth: 0
+      - name: Publish site/ to gh-pages branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin gh-pages
+          git worktree add /tmp/gh-pages origin/gh-pages
+          rm -rf /tmp/gh-pages/*
+          cp -r site/. /tmp/gh-pages/
+          cd /tmp/gh-pages
+          git add -A
+          git diff --cached --quiet || git commit -m "Deploy site from ${{ github.sha }}"
+          git push origin HEAD:gh-pages
