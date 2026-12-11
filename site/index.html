@@ -350,9 +350,11 @@ function setLang(lang){
 
 function subjectById(id){ return SUBJECTS.find(s=>s.id===id); }
 
+function flagKey(s){ return s.condFlag + ':' + s.id; }
+
 function isLkEligible(s){
   if(!s.lk) return false;
-  if(s.condFlag && !state.flags[s.condFlag]) return false;
+  if(s.condFlag && !state.flags[flagKey(s)]) return false;
   return true;
 }
 
@@ -385,13 +387,12 @@ function setPoints(id, val){
   saveState();
   render();
 }
-function setFlag(flag, checked){
-  state.flags[flag] = checked;
+function setFlag(subjectId, checked){
+  const subj = subjectById(subjectId);
+  state.flags[flagKey(subj)] = checked;
   // if an LK was selected relying on this flag and it's turned off, remove it
   if(!checked){
-    SUBJECTS.filter(s=>s.condFlag===flag).forEach(s=>{
-      state.lk = state.lk.filter(x=>x!==s.id);
-    });
+    state.lk = state.lk.filter(x=>x!==subjectId);
   }
   saveState();
   render();
@@ -430,9 +431,9 @@ function renderGrid(){
 
     let condHtml = '';
     if(s.condFlag){
-      const checked = state.flags[s.condFlag] ? 'checked' : '';
+      const checked = state.flags[flagKey(s)] ? 'checked' : '';
       condHtml = `<div class="condition show">
-        <label><input type="checkbox" ${checked} onchange="setFlag('${s.condFlag}', this.checked)"> ${t('condPrefix')} ${condLabel(s.condFlag)}</label>
+        <label><input type="checkbox" ${checked} onchange="setFlag('${s.id}', this.checked)"> ${t('condPrefix')} ${condLabel(s.condFlag)}</label>
       </div>`;
     }
 
@@ -507,7 +508,7 @@ function validate(){
   // LK eligibility re-check (in case flags changed after selection)
   state.lk.forEach(id=>{
     const s = subjectById(id);
-    if(s.condFlag && !state.flags[s.condFlag]){
+    if(s.condFlag && !state.flags[flagKey(s)]){
       issues.push({type:'err', text:t('issue_lkCondFailed',{name:subjectName(s.id), cond:condLabel(s.condFlag)})});
     }
   });
