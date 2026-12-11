@@ -50,6 +50,9 @@
   .reco-card.good{border-color:var(--green);}
   .reco-card.mid{border-color:var(--amber);}
   .reco-card.bad{border-color:var(--red);}
+  .exam{display:inline-block;margin-top:8px;padding:2px 8px;border-radius:12px;font-size:.72rem;font-weight:600;}
+  .exam.written{background:var(--blue);color:#fff;}
+  .exam.oral{background:#e6f4ea;color:var(--green);border:1px solid var(--green);}
   .pill{display:inline-block;padding:1px 8px;border-radius:12px;font-size:.72rem;font-weight:600;color:#fff;}
   .pill.good{background:var(--green);}
   .pill.mid{background:var(--amber);}
@@ -106,7 +109,7 @@ const I18N = {
     disclaimer: '⚠️ <strong>Hinweis:</strong> Dieses Tool bildet die allgemeinen Regeln der Oberstufenverordnung (GymOStV) und Abiturprüfungsordnung (AbiPrO) nach bestem Wissen nach, ersetzt aber <strong>keine verbindliche Beratung</strong> durch die MSS-Koordination deiner Schule. Einzelne Schulen können zusätzliche organisatorische Einschränkungen haben.',
     step1Title: 'Fächer wählen &amp; Noten einschätzen',
     step1Desc: 'Wähle genau <strong>3 Leistungsfächer (LK)</strong> und mindestens <strong>7 Grundfächer (GK)</strong>. Trage optional deine aktuelle Note (1–6, aus der Zeit vor der Oberstufe) ein, um eine Eignungs-Einschätzung zu erhalten.',
-    legend: '🔵 = als Leistungsfach gewählt &nbsp; 🟢 = als Grundfach gewählt &nbsp; grau = nicht gewählt',
+    legend: '🔵 = als Leistungsfach gewählt &nbsp; 🟢 = als Grundfach gewählt &nbsp; grau = nicht gewählt<br>📝 = schriftliche Abiturprüfung (die 3 LK) &nbsp; 🗣️ = für die mündliche Prüfung wählbar (4. Prüfungsfach, aus deinen GK)',
     step2Title: 'Regel-Check',
     step3Title: 'Empfehlungen zu deinen Leistungsfächern',
     step3Empty: 'Wähle oben 3 Leistungsfächer, um Empfehlungen zu sehen.',
@@ -116,6 +119,8 @@ const I18N = {
     pointsPlaceholder: 'Note (1–6)…',
     pointsUnit: 'Note {p}',
     condPrefix: 'LK nur wählbar wenn:',
+    examWritten: '📝 schriftliche Prüfung',
+    examOral: '🗣️ mündlich wählbar',
     fieldLabel: 'Feld {x}',
     sportLabel: 'Sport',
     summaryLkChosen: 'Leistungsfächer gewählt',
@@ -156,7 +161,7 @@ const I18N = {
     disclaimer: '⚠️ <strong>Note:</strong> This tool reflects the general rules of the Oberstufenverordnung (GymOStV) and Abiturprüfungsordnung (AbiPrO) to the best of our knowledge, but does <strong>not replace binding advice</strong> from your school\'s MSS coordinator. Individual schools may have additional organisational restrictions.',
     step1Title: 'Choose subjects &amp; estimate grades',
     step1Desc: 'Choose exactly <strong>3 advanced-level subjects (LK)</strong> and at least <strong>7 standard-level subjects (GK)</strong>. Optionally enter your current grade (1–6, from before the Oberstufe) to get a suitability estimate.',
-    legend: '🔵 = chosen as advanced-level (LK) &nbsp; 🟢 = chosen as standard-level (GK) &nbsp; grey = not chosen',
+    legend: '🔵 = chosen as advanced-level (LK) &nbsp; 🟢 = chosen as standard-level (GK) &nbsp; grey = not chosen<br>📝 = written Abitur exam (the 3 LK) &nbsp; 🗣️ = possible for the oral exam (4th exam subject, from your GK)',
     step2Title: 'Rule check',
     step3Title: 'Recommendations for your advanced-level subjects',
     step3Empty: 'Choose 3 advanced-level subjects above to see recommendations.',
@@ -166,6 +171,8 @@ const I18N = {
     pointsPlaceholder: 'Grade (1–6)…',
     pointsUnit: 'Grade {p}',
     condPrefix: 'Can only be chosen as LK if:',
+    examWritten: '📝 written exam',
+    examOral: '🗣️ oral exam possible',
     fieldLabel: 'Field {x}',
     sportLabel: 'Sports',
     summaryLkChosen: 'Advanced-level subjects (LK) chosen',
@@ -206,7 +213,7 @@ const I18N = {
     disclaimer: '⚠️ <strong>Not:</strong> Bu araç, Lise Üst Kademe Yönetmeliği\'nin (GymOStV) ve Abitur Sınav Yönetmeliği\'nin (AbiPrO) genel kurallarını elimizdeki en iyi bilgiye göre yansıtır, ancak okulunuzun MSS koordinatörünün <strong>bağlayıcı danışmanlığının yerini tutmaz</strong>. Okullar ek organizasyonel kısıtlamalara sahip olabilir.',
     step1Title: 'Dersleri seç ve notlarını değerlendir',
     step1Desc: 'Tam olarak <strong>3 Leistungsfach (LK – ileri seviye ders)</strong> ve en az <strong>7 Grundfach (GK – temel seviye ders)</strong> seç. Uygunluk değerlendirmesi almak için isteğe bağlı olarak güncel notunu (Oberstufe öncesinden, 1–6) gir.',
-    legend: '🔵 = LK (ileri seviye) olarak seçildi &nbsp; 🟢 = GK (temel seviye) olarak seçildi &nbsp; gri = seçilmedi',
+    legend: '🔵 = LK (ileri seviye) olarak seçildi &nbsp; 🟢 = GK (temel seviye) olarak seçildi &nbsp; gri = seçilmedi<br>📝 = yazılı Abitur sınavı (3 LK) &nbsp; 🗣️ = sözlü sınav için seçilebilir (4. sınav dersi, GK\'lerinden)',
     step2Title: 'Kural kontrolü',
     step3Title: 'Leistungsfach (LK) seçimlerin için öneriler',
     step3Empty: 'Önerileri görmek için yukarıdan 3 Leistungsfach (LK) seç.',
@@ -216,6 +223,8 @@ const I18N = {
     pointsPlaceholder: 'Not (1–6)…',
     pointsUnit: 'Not {p}',
     condPrefix: 'Sadece şu şartla LK olarak seçilebilir:',
+    examWritten: '📝 yazılı sınav',
+    examOral: '🗣️ sözlü sınav seçilebilir',
     fieldLabel: 'Alan {x}',
     sportLabel: 'Beden Eğitimi',
     summaryLkChosen: 'Seçilen Leistungsfach (LK) sayısı',
@@ -452,6 +461,7 @@ function renderGrid(){
         <button class="toggle ${isLK?'active-lk':''}" ${lkDisabled} onclick="toggleLK('${s.id}')">LK</button>
         <button class="toggle ${isGK?'active-gk':''}" ${gkDisabled} onclick="toggleGK('${s.id}')">GK</button>
       </div>
+      ${isLK ? `<span class="exam written">${t('examWritten')}</span>` : isGK ? `<span class="exam oral">${t('examOral')}</span>` : ''}
       ${condHtml}
       <select class="points" onchange="setPoints('${s.id}', this.value)">
         <option value="">${t('pointsPlaceholder')}</option>
