@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: "pages"
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -20,15 +20,16 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: main
       - name: Publish site/ to gh-pages branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git fetch origin gh-pages
           git worktree add /tmp/gh-pages origin/gh-pages
-          rm -rf /tmp/gh-pages/*
+          find /tmp/gh-pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp -r site/. /tmp/gh-pages/
           cd /tmp/gh-pages
           git add -A
           git diff --cached --quiet || git commit -m "Deploy site from ${{ github.sha }}"
-          git push origin HEAD:gh-pages
+          git push --force-with-lease origin HEAD:gh-pages
