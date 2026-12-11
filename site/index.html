@@ -105,7 +105,7 @@ const I18N = {
     headerSubtitle: 'Mainzer Studienstufe (MSS) · Gymnasiale Oberstufe Rheinland-Pfalz',
     disclaimer: '⚠️ <strong>Hinweis:</strong> Dieses Tool bildet die allgemeinen Regeln der Oberstufenverordnung (GymOStV) und Abiturprüfungsordnung (AbiPrO) nach bestem Wissen nach, ersetzt aber <strong>keine verbindliche Beratung</strong> durch die MSS-Koordination deiner Schule. Einzelne Schulen können zusätzliche organisatorische Einschränkungen haben.',
     step1Title: 'Fächer wählen &amp; Noten einschätzen',
-    step1Desc: 'Wähle genau <strong>3 Leistungsfächer (LK)</strong> und mindestens <strong>7 Grundfächer (GK)</strong>. Trage optional deine aktuelle Punktzahl (0–15, wie im MSS-Notensystem) ein, um eine Eignungs-Einschätzung zu erhalten.',
+    step1Desc: 'Wähle genau <strong>3 Leistungsfächer (LK)</strong> und mindestens <strong>7 Grundfächer (GK)</strong>. Trage optional deine aktuelle Note (1–6, aus der Zeit vor der Oberstufe) ein, um eine Eignungs-Einschätzung zu erhalten.',
     legend: '🔵 = als Leistungsfach gewählt &nbsp; 🟢 = als Grundfach gewählt &nbsp; grau = nicht gewählt',
     step2Title: 'Regel-Check',
     step3Title: 'Empfehlungen zu deinen Leistungsfächern',
@@ -113,8 +113,8 @@ const I18N = {
     resetButton: 'Zurücksetzen',
     footer: 'Kein offizielles Angebot des Bildungsministeriums RLP · Datenbasis: GymOStV &amp; AbiPrO (Stand bester verfügbarer Information) · Alle Eingaben bleiben lokal in deinem Browser (localStorage), es gibt keinen Server.',
     maxLkAlert: 'Du kannst maximal 3 Leistungsfächer wählen. Entferne zuerst eines.',
-    pointsPlaceholder: 'Punkte (0–15)…',
-    pointsUnit: '{p} Punkte',
+    pointsPlaceholder: 'Note (1–6)…',
+    pointsUnit: 'Note {p}',
     condPrefix: 'LK nur wählbar wenn:',
     fieldLabel: 'Feld {x}',
     sportLabel: 'Sport',
@@ -139,14 +139,14 @@ const I18N = {
     hint_aufgabenfeld: 'Deine 3 Leistungsfächer decken nicht alle drei Aufgabenfelder (I: sprachlich-künstlerisch, II: gesellschaftswiss., III: mathematisch-naturwiss.) ab. Das ist an manchen Schulen zulässig, kläre dies aber mit deiner MSS-Koordination.',
     issue_lkCondFailed: '{name} kann laut deinen Angaben nicht als Leistungsfach gewählt werden: {cond} ist nicht erfüllt.',
     recoNone: 'Keine Noten eingetragen',
-    recoNoneAdvice: 'Trage eine Punktzahl ein, um eine Einschätzung zu erhalten.',
+    recoNoneAdvice: 'Trage eine Note ein, um eine Einschätzung zu erhalten.',
     recoGood: 'Gut geeignet',
     recoGoodAdvice: 'Stabile Leistung – ein LK in diesem Fach ist gut tragbar.',
     recoMid: 'Mit Vorsicht geeignet',
     recoMidAdvice: 'Durchschnittlich. Bedenke: LK-Kurse zählen in Block I doppelt – eine schwächere Note wirkt sich stärker aus als im GK.',
     recoBad: 'Eher nicht empfohlen',
-    recoBadAdvice: 'Unter 5 Punkten gilt ein Kurs als "Unterkurs". In Block I dürfen höchstens 7 Kurse unter 5 Punkte haben und keiner darf 0 Punkte haben – als LK (doppelt gewertet) ist das Risiko besonders hoch.',
-    recoCurrent: 'Aktuell: {p} Punkte',
+    recoBadAdvice: 'Note 5 oder schlechter: Ein LK in diesem Fach ist riskant. LK-Kurse zählen in Block I doppelt, und Kurse unter 5 Punkten (Unterkurse) können die Zulassung gefährden.',
+    recoCurrent: 'Aktuelle Note: {p}',
     recoFootnote: 'ℹ️ Faustregel für Block I: mindestens 200 von max. 600 Punkten nötig, höchstens 7 Kurse unter 5 Punkten, kein Kurs mit 0 Punkten.'
   },
   en: {
@@ -155,7 +155,7 @@ const I18N = {
     headerSubtitle: 'Mainzer Studienstufe (MSS) · Upper secondary school, Rhineland-Palatinate',
     disclaimer: '⚠️ <strong>Note:</strong> This tool reflects the general rules of the Oberstufenverordnung (GymOStV) and Abiturprüfungsordnung (AbiPrO) to the best of our knowledge, but does <strong>not replace binding advice</strong> from your school\'s MSS coordinator. Individual schools may have additional organisational restrictions.',
     step1Title: 'Choose subjects &amp; estimate grades',
-    step1Desc: 'Choose exactly <strong>3 advanced-level subjects (LK)</strong> and at least <strong>7 standard-level subjects (GK)</strong>. Optionally enter your current points (0–15, as in the MSS grading system) to get a suitability estimate.',
+    step1Desc: 'Choose exactly <strong>3 advanced-level subjects (LK)</strong> and at least <strong>7 standard-level subjects (GK)</strong>. Optionally enter your current grade (1–6, from before the Oberstufe) to get a suitability estimate.',
     legend: '🔵 = chosen as advanced-level (LK) &nbsp; 🟢 = chosen as standard-level (GK) &nbsp; grey = not chosen',
     step2Title: 'Rule check',
     step3Title: 'Recommendations for your advanced-level subjects',
@@ -163,8 +163,8 @@ const I18N = {
     resetButton: 'Reset',
     footer: 'Not an official offering of the RLP Ministry of Education · Based on GymOStV &amp; AbiPrO (best available information) · All input stays local in your browser (localStorage), there is no server.',
     maxLkAlert: 'You can choose a maximum of 3 advanced-level subjects (LK). Remove one first.',
-    pointsPlaceholder: 'Points (0–15)…',
-    pointsUnit: '{p} points',
+    pointsPlaceholder: 'Grade (1–6)…',
+    pointsUnit: 'Grade {p}',
     condPrefix: 'Can only be chosen as LK if:',
     fieldLabel: 'Field {x}',
     sportLabel: 'Sports',
@@ -189,14 +189,14 @@ const I18N = {
     hint_aufgabenfeld: 'Your 3 advanced-level subjects do not cover all three subject areas (I: languages/arts, II: social sciences, III: maths/sciences). This may be allowed at some schools, but please check with your MSS coordinator.',
     issue_lkCondFailed: 'Based on your input, {name} cannot be chosen as an advanced-level subject: the condition "{cond}" is not met.',
     recoNone: 'No grade entered',
-    recoNoneAdvice: 'Enter a point value to get a suitability estimate.',
+    recoNoneAdvice: 'Enter a grade to get a suitability estimate.',
     recoGood: 'Well suited',
     recoGoodAdvice: 'Stable performance – an LK in this subject is well manageable.',
     recoMid: 'Suitable with caution',
     recoMidAdvice: 'Average. Keep in mind: LK courses count double in Block I – a weaker grade has a stronger effect than in a GK.',
     recoBad: 'Not recommended',
-    recoBadAdvice: 'Below 5 points a course counts as "underperforming" (Unterkurs). In Block I at most 7 courses may be below 5 points and none may be 0 points – as an LK (counted double) the risk is especially high.',
-    recoCurrent: 'Currently: {p} points',
+    recoBadAdvice: 'Grade 5 or worse: an LK in this subject is risky. LK courses count double in Block I, and courses below 5 points (Unterkurse) can endanger admission.',
+    recoCurrent: 'Current grade: {p}',
     recoFootnote: 'ℹ️ Rule of thumb for Block I: at least 200 of max. 600 points required, at most 7 courses below 5 points, no course with 0 points.'
   },
   tr: {
@@ -205,7 +205,7 @@ const I18N = {
     headerSubtitle: 'Mainzer Studienstufe (MSS) · Ren-Pfalz Lise Üst Kademesi',
     disclaimer: '⚠️ <strong>Not:</strong> Bu araç, Lise Üst Kademe Yönetmeliği\'nin (GymOStV) ve Abitur Sınav Yönetmeliği\'nin (AbiPrO) genel kurallarını elimizdeki en iyi bilgiye göre yansıtır, ancak okulunuzun MSS koordinatörünün <strong>bağlayıcı danışmanlığının yerini tutmaz</strong>. Okullar ek organizasyonel kısıtlamalara sahip olabilir.',
     step1Title: 'Dersleri seç ve notlarını değerlendir',
-    step1Desc: 'Tam olarak <strong>3 Leistungsfach (LK – ileri seviye ders)</strong> ve en az <strong>7 Grundfach (GK – temel seviye ders)</strong> seç. Uygunluk değerlendirmesi almak için isteğe bağlı olarak güncel puanını (MSS not sistemindeki gibi 0–15) gir.',
+    step1Desc: 'Tam olarak <strong>3 Leistungsfach (LK – ileri seviye ders)</strong> ve en az <strong>7 Grundfach (GK – temel seviye ders)</strong> seç. Uygunluk değerlendirmesi almak için isteğe bağlı olarak güncel notunu (Oberstufe öncesinden, 1–6) gir.',
     legend: '🔵 = LK (ileri seviye) olarak seçildi &nbsp; 🟢 = GK (temel seviye) olarak seçildi &nbsp; gri = seçilmedi',
     step2Title: 'Kural kontrolü',
     step3Title: 'Leistungsfach (LK) seçimlerin için öneriler',
@@ -213,8 +213,8 @@ const I18N = {
     resetButton: 'Sıfırla',
     footer: 'RLP Eğitim Bakanlığı\'nın resmi bir hizmeti değildir · Veri kaynağı: GymOStV ve AbiPrO (mevcut en iyi bilgiye göre) · Tüm girdiler tarayıcında yerel olarak kalır (localStorage), sunucu kullanılmaz.',
     maxLkAlert: 'En fazla 3 Leistungsfach (LK) seçebilirsin. Önce birini kaldır.',
-    pointsPlaceholder: 'Puan (0–15)…',
-    pointsUnit: '{p} puan',
+    pointsPlaceholder: 'Not (1–6)…',
+    pointsUnit: 'Not {p}',
     condPrefix: 'Sadece şu şartla LK olarak seçilebilir:',
     fieldLabel: 'Alan {x}',
     sportLabel: 'Beden Eğitimi',
@@ -239,14 +239,14 @@ const I18N = {
     hint_aufgabenfeld: '3 Leistungsfach\'ın (LK) her üç alanı (I: dil/sanat, II: sosyal bilimler, III: matematik/fen) kapsamıyor. Bazı okullarda buna izin verilebilir, ancak MSS koordinatörünle görüş.',
     issue_lkCondFailed: 'Girdiğin bilgilere göre {name} dersi LK olarak seçilemez: "{cond}" şartı sağlanmıyor.',
     recoNone: 'Not girilmedi',
-    recoNoneAdvice: 'Uygunluk değerlendirmesi için bir puan gir.',
+    recoNoneAdvice: 'Uygunluk değerlendirmesi için bir not gir.',
     recoGood: 'İyi uygun',
     recoGoodAdvice: 'İstikrarlı performans – bu derste LK iyi taşınabilir.',
     recoMid: 'Dikkatle uygun',
     recoMidAdvice: 'Ortalama. Unutma: LK dersleri Block I\'de çift sayılır – zayıf bir not GK\'ye göre daha güçlü etki eder.',
     recoBad: 'Önerilmez',
-    recoBadAdvice: '5 puanın altı "Unterkurs" (zayıf kurs) sayılır. Block I\'de en fazla 7 ders 5 puanın altında olabilir ve hiçbiri 0 puan olamaz – çift sayılan LK\'de risk özellikle yüksektir.',
-    recoCurrent: 'Şu anki durum: {p} puan',
+    recoBadAdvice: 'Not 5 veya daha kötü: Bu derste LK riskli. LK dersleri Block I\'de çift sayılır ve 5 puanın altındaki dersler (Unterkurs) kabulü tehlikeye atabilir.',
+    recoCurrent: 'Şu anki not: {p}',
     recoFootnote: 'ℹ️ Block I için genel kural: en az 200, en fazla 600 puan gerekir, en fazla 7 ders 5 puanın altında olabilir, hiçbir ders 0 puan olamaz.'
   }
 };
@@ -320,7 +320,7 @@ let state = {
   lang: (navigator.language||'de').slice(0,2),
   lk: [],          // 3 subject ids chosen as Leistungsfach
   gk: [],          // subject ids chosen as Grundfach
-  points: {},      // subjectId -> 0..15
+  points: {},      // subjectId -> grade 1..6
   flags: {}        // condFlag -> bool
 };
 if(!LANGS.includes(state.lang)) state.lang = 'de';
@@ -331,6 +331,8 @@ function loadState(){
     if(raw) state = Object.assign(state, JSON.parse(raw));
   }catch(e){}
   if(!LANGS.includes(state.lang)) state.lang = 'de';
+  // drop values saved from the former 0–15 point scale
+  Object.keys(state.points).forEach(k=>{ const v = state.points[k]; if(!(v>=1 && v<=6)) delete state.points[k]; });
 }
 function saveState(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -453,7 +455,7 @@ function renderGrid(){
       ${condHtml}
       <select class="points" onchange="setPoints('${s.id}', this.value)">
         <option value="">${t('pointsPlaceholder')}</option>
-        ${Array.from({length:16},(_,i)=>15-i).map(p=>`<option value="${p}" ${state.points[s.id]===p?'selected':''}>${t('pointsUnit',{p})}</option>`).join('')}
+        ${[1,2,3,4,5,6].map(p=>`<option value="${p}" ${state.points[s.id]===p?'selected':''}>${t('pointsUnit',{p})}</option>`).join('')}
       </select>
     `;
     grid.appendChild(div);
@@ -536,8 +538,8 @@ function renderSummary(issues){
 
 function recoForPoints(p){
   if(p === undefined || p === null) return {label:t('recoNone'), cls:'mid', advice:t('recoNoneAdvice')};
-  if(p >= 10) return {label:t('recoGood'), cls:'good', advice:t('recoGoodAdvice')};
-  if(p >= 5) return {label:t('recoMid'), cls:'mid', advice:t('recoMidAdvice')};
+  if(p <= 2) return {label:t('recoGood'), cls:'good', advice:t('recoGoodAdvice')};
+  if(p <= 4) return {label:t('recoMid'), cls:'mid', advice:t('recoMidAdvice')};
   return {label:t('recoBad'), cls:'bad', advice:t('recoBadAdvice')};
 }
 
